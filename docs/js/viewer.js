@@ -40,8 +40,10 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
   fill.position.set(-1.5, 0.5, -0.7);
   scene.add(fill);
 
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.02, 30);
-  const controls = new OrbitControls(camera, renderer.domElement);
+  const previewCamera = new THREE.PerspectiveCamera(36, 1, 0.02, 30);
+  // Three.js overwrites the active camera's projection and field of view during XR.
+  const arCamera = previewCamera.clone();
+  const controls = new OrbitControls(previewCamera, renderer.domElement);
   controls.enablePan = false;
   controls.enableDamping = true;
   controls.minDistance = 0.58;
@@ -51,7 +53,7 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
     controls.enableDamping = false;
     controls.update();
     controls.target.set(0, 0.32, 0);
-    camera.position.set(0.88, 0.83, 1.13);
+    previewCamera.position.set(0.88, 0.83, 1.13);
     controls.update();
     controls.enableDamping = true;
   };
@@ -162,8 +164,8 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
 
   function resize() {
     if (renderer.xr.isPresenting) return;
-    camera.aspect = Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1);
-    camera.updateProjectionMatrix();
+    previewCamera.aspect = Math.max(host.clientWidth, 1) / Math.max(host.clientHeight, 1);
+    previewCamera.updateProjectionMatrix();
     renderer.setSize(host.clientWidth, host.clientHeight, false);
   }
   const observer = new ResizeObserver(resize);
@@ -227,7 +229,7 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
       }
       setTarget(Boolean(pose && normal.dot(up) > 0.9));
     }
-    renderer.render(scene, camera);
+    renderer.render(scene, renderer.xr.isPresenting ? arCamera : previewCamera);
   });
 
   function place() {
@@ -268,10 +270,12 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
       furniture.rotation.set(0, 0, 0);
       shadow.visible = true;
       controls.enabled = true;
-      queueMicrotask(() => {
+      // Wait until Three.js has restored the non-XR framebuffer.
+      requestAnimationFrame(() => {
         if (session) return;
         reset();
         resize();
+        first = true;
         onEnd();
       });
     };
