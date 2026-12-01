@@ -32,12 +32,12 @@ export const steps = [
 ];
 
 export const parts = [
-  { id: 'base', name: 'Основание', size: [0.52, 0.018, 0.36], center: [0, 0.009, 0], offset: [0, 0, 0], step: 0 },
-  { id: 'left', name: 'Левая боковина', size: [0.018, 0.524, 0.36], center: [-0.251, 0.28, 0], offset: [-0.075, 0.045, 0], step: 1 },
-  { id: 'right', name: 'Правая боковина', size: [0.018, 0.524, 0.36], center: [0.251, 0.28, 0], offset: [0.075, 0.045, 0], step: 1 },
-  { id: 'shelf', name: 'Средняя полка', size: [0.484, 0.018, 0.348], center: [0, 0.28, 0.006], offset: [0, 0.035, 0.15], step: 2 },
-  { id: 'back', name: 'Задняя стенка', size: [0.484, 0.524, 0.012], center: [0, 0.28, -0.174], offset: [0, 0.02, -0.13], step: 3 },
-  { id: 'top', name: 'Крышка', size: [0.52, 0.018, 0.36], center: [0, 0.551, 0], offset: [0, 0.14, 0], step: 4 },
+  { id: 'base', name: 'Основание', size: [0.52, 0.018, 0.36], center: [0, 0.009, 0], offset: [0, 0, 0], step: 0, requires: [] },
+  { id: 'left', name: 'Левая боковина', size: [0.018, 0.524, 0.36], center: [-0.251, 0.28, 0], offset: [-0.075, 0.045, 0], step: 1, requires: ['base'] },
+  { id: 'right', name: 'Правая боковина', size: [0.018, 0.524, 0.36], center: [0.251, 0.28, 0], offset: [0.075, 0.045, 0], step: 1, requires: ['base'] },
+  { id: 'shelf', name: 'Средняя полка', size: [0.484, 0.018, 0.348], center: [0, 0.28, 0.006], offset: [0, 0.035, 0.15], step: 2, requires: ['left', 'right'] },
+  { id: 'back', name: 'Задняя стенка', size: [0.484, 0.524, 0.012], center: [0, 0.28, -0.174], offset: [0, 0.02, -0.13], step: 3, requires: ['left', 'right'] },
+  { id: 'top', name: 'Крышка', size: [0.52, 0.018, 0.36], center: [0, 0.551, 0], offset: [0, 0.14, 0], step: 4, requires: ['shelf', 'back'] },
 ];
 
 export function partState(part, index) {

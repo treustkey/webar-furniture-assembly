@@ -1,4 +1,5 @@
 import { parts, steps } from './assembly.js';
+import { createARAssembly } from './ar-assembly.js';
 
 const byId = (id) => document.getElementById(id);
 const list = byId('steps');
@@ -9,13 +10,16 @@ const arButton = byId('ar-button');
 const arStatus = byId('ar-status');
 const prev = byId('prev');
 const next = byId('next');
-const xrPrev = byId('xr-prev');
-const xrNext = byId('xr-next');
-const xrPlace = byId('xr-place');
+
 let index = 0;
 let viewer;
 let arBusy = false;
 let supportCheck;
+const assembly = createARAssembly(overlay, {
+  render: (installed, selected) => viewer?.showAssembly(installed, selected),
+  place: () => viewer?.place(),
+  rotate: (angle) => viewer?.rotate(angle),
+});
 const done = {
   title: 'Тумба собрана',
   description: 'Проверьте устойчивость корпуса и осмотрите все соединения.',
@@ -61,11 +65,8 @@ function go(position) {
   byId('step-title').textContent = step.title;
   byId('step-description').textContent = step.description;
   byId('step-parts').textContent = step.parts;
-  byId('xr-title').textContent = step.title;
-  byId('xr-description').textContent = step.description;
-  prev.disabled = xrPrev.disabled = index === 0;
+  prev.disabled = index === 0;
   next.textContent = finished ? 'Начать заново' : index === steps.length - 1 ? 'Завершить сборку' : 'Следующий шаг';
-  xrNext.textContent = finished ? 'Заново' : index === steps.length - 1 ? 'Завершить' : 'Далее';
   byId('canvas-host').setAttribute('aria-label', 'Модель тумбы. ' + step.title);
   viewer?.show(index);
 }
@@ -74,9 +75,7 @@ function moveForward() {
   go(index === steps.length ? 0 : index + 1);
 }
 prev.addEventListener('click', () => go(index - 1));
-xrPrev.addEventListener('click', () => go(index - 1));
 next.addEventListener('click', moveForward);
-xrNext.addEventListener('click', moveForward);
 byId('reset-view').addEventListener('click', () => viewer?.reset());
 
 function message(text) {
@@ -84,14 +83,11 @@ function message(text) {
   arStatus.hidden = !text;
 }
 
-function updateTarget(available, placed) {
-  byId('xr-status').textContent = placed ? 'Тумба размещена' : available ? 'Поверхность найдена' : 'Наведите камеру на пол или стол';
-  xrPlace.disabled = !available && !placed;
-  xrPlace.textContent = placed ? 'Переставить' : 'Поставить';
-}
 
 function onEnd() {
   const wasOpen = !overlay.hidden;
+  assembly.updateTarget(false, false);
+  viewer?.show(index);
   overlay.hidden = true;
   if (wasOpen && !arBusy) arButton.focus();
 }
@@ -99,7 +95,11 @@ function onEnd() {
 async function setupViewer() {
   try {
     const { createViewer } = await import('./viewer.js');
-    viewer = createViewer(byId('canvas-host'), { onTarget: updateTarget, onEnd });
+    viewer = createViewer(byId('canvas-host'), {
+      onTarget: assembly.updateTarget,
+      onPlacePart: assembly.placePart,
+      onEnd,
+    });
     viewer.show(index);
   } catch {
     byId('viewer-error').hidden = false;
@@ -126,7 +126,7 @@ arButton.addEventListener('click', async () => {
   arButton.disabled = true;
   message('');
   overlay.hidden = false;
-  updateTarget(false, false);
+  assembly.updateTarget(false, false);
   try {
     if (await viewer.enter(overlay)) byId('xr-close').focus();
   } catch (error) {
@@ -140,7 +140,6 @@ arButton.addEventListener('click', async () => {
     if (overlay.hidden) arButton.focus();
   }
 });
-xrPlace.addEventListener('click', () => viewer?.place());
 byId('xr-close').addEventListener('click', async () => {
   try {
     await viewer?.exit();

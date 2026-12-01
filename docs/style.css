@@ -77,8 +77,17 @@ dialog p { color: var(--muted); }
 .xr-bar, .xr-controls { position: absolute; left: 12px; right: 12px; max-width: 600px; margin: auto; background: var(--paper); border-radius: 12px; padding: 10px; pointer-events: auto; }
 .xr-bar { top: max(12px, env(safe-area-inset-top)); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .xr-controls { bottom: max(12px, env(safe-area-inset-bottom)); }
-.xr-controls p { margin: 4px 0 10px; }
-.xr-controls div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
+.xr-controls { max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; }
+.xr-actions, .xr-rotation, .xr-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.xr-actions, .xr-heading { justify-content: space-between; }
+.xr-heading { margin-top: 9px; }
+#xr-count { color: var(--muted); font-size: .875rem; }
+.xr-parts { list-style: none; margin: 7px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.xr-parts button { width: 100%; height: 100%; min-height: 46px; padding: 4px; font-size: .875rem; line-height: 1.15; }
+.xr-parts button[aria-pressed="true"] { color: white; background: var(--accent); border-color: var(--accent); }
+.xr-parts small { display: block; font-size: .75rem; margin-top: 3px; }
+#xr-hint { margin: 8px 0 0; color: var(--muted); font-size: .875rem; }
+#xr-restart { margin-top: 6px; }
 @media (max-width: 860px) {
   .shell { width: min(650px, calc(100% - 32px)); }
   .workspace { grid-template-columns: minmax(0, 1fr); }

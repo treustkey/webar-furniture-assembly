@@ -23,7 +23,7 @@ function woodTexture() {
   return texture;
 }
 
-export function createViewer(host, { onTarget, onEnd }) {
+export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.xr.enabled = true;
@@ -91,6 +91,49 @@ export function createViewer(host, { onTarget, onEnd }) {
     return { part, panel, edges, target: new THREE.Vector3() };
   });
 
+  const outline = new THREE.Group();
+  outline.visible = false;
+  const outlineMesh = new THREE.Mesh(
+    boards[0].panel.geometry,
+    new THREE.MeshBasicMaterial({
+      color: '#03bdff', transparent: true, opacity: 0.28, depthTest: false, depthWrite: false,
+    }),
+  );
+  outlineMesh.renderOrder = 10;
+  const outlineEdges = new THREE.LineSegments(
+    boards[0].edges.geometry,
+    new THREE.LineBasicMaterial({ color: '#29dfff', depthTest: false, depthWrite: false }),
+  );
+  outlineEdges.renderOrder = 11;
+  outline.add(outlineMesh, outlineEdges);
+  furniture.add(outline);
+  const targetBounds = new THREE.Box3();
+  const halfSize = new THREE.Vector3();
+  let selectedPart;
+
+  function showAssembly(installed, selectedId) {
+    for (const { part, panel, edges, target } of boards) {
+      panel.visible = installed.has(part.id);
+      panel.position.fromArray(part.center);
+      target.copy(panel.position);
+      panel.material.color.set('#d8b484');
+      edges.material.color.set('#765537');
+      edges.material.opacity = 0.53;
+    }
+    const selected = boards.find(({ part }) => part.id === selectedId);
+    selectedPart = selected?.part;
+    outline.visible = Boolean(selected);
+    if (!selected) return;
+
+    outline.position.fromArray(selectedPart.center);
+    outlineMesh.geometry = selected.panel.geometry;
+    outlineEdges.geometry = selected.edges.geometry;
+    // Allow a small aiming margin, especially for thin edges seen obliquely.
+    halfSize.fromArray(selectedPart.size).multiplyScalar(0.5).addScalar(0.016).clampScalar(0.036, Infinity);
+    targetBounds.min.copy(outline.position).sub(halfSize);
+    targetBounds.max.copy(outline.position).add(halfSize);
+  }
+
   const guide = new THREE.Mesh(
     new THREE.RingGeometry(0.052, 0.061, 48).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: '#38b783', side: THREE.DoubleSide }),
@@ -135,6 +178,27 @@ export function createViewer(host, { onTarget, onEnd }) {
   const up = new THREE.Vector3(0, 1, 0);
   const forward = new THREE.Vector3();
   let lastTime = null;
+  const selectionRay = new THREE.Ray();
+  const inverseRoot = new THREE.Matrix4();
+
+  function selectPart(event) {
+    if (!placed || !selectedPart) return;
+    const reference = renderer.xr.getReferenceSpace();
+    if (!reference) return;
+    const pose = event.frame.getPose(event.inputSource.targetRaySpace, reference);
+    if (!pose) return;
+
+    furniture.updateWorldMatrix(true, false);
+    inverseRoot.copy(furniture.matrixWorld).invert();
+    selectionRay.origin.copy(pose.transform.position);
+    selectionRay.direction.set(0, 0, -1).applyQuaternion(pose.transform.orientation);
+    selectionRay.applyMatrix4(inverseRoot);
+    onPlacePart(selectionRay.intersectsBox(targetBounds) ? selectedPart.id : null);
+  }
+
+  function rotate(angle) {
+    if (placed) furniture.rotateY(angle);
+  }
 
   function setTarget(available) {
     guide.visible = available && !placed;
@@ -195,7 +259,10 @@ export function createViewer(host, { onTarget, onEnd }) {
       session = null;
       placed = false;
       targetAvailable = false;
+      active.removeEventListener('select', selectPart);
       guide.visible = false;
+      outline.visible = false;
+      selectedPart = null;
       furniture.visible = true;
       furniture.position.set(0, 0, 0);
       furniture.rotation.set(0, 0, 0);
@@ -209,6 +276,7 @@ export function createViewer(host, { onTarget, onEnd }) {
       });
     };
     active.addEventListener('end', restore, { once: true });
+    active.addEventListener('select', selectPart);
     controls.enabled = false;
     shadow.visible = false;
     furniture.visible = false;
@@ -228,5 +296,5 @@ export function createViewer(host, { onTarget, onEnd }) {
     }
   }
 
-  return { show, reset, enter, place, exit: () => session?.end() };
+  return { show, showAssembly, reset, enter, place, rotate, exit: () => session?.end() };
 }

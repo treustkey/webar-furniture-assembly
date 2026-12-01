@@ -62,9 +62,22 @@
   <div id="xr-overlay" hidden>
     <div class="xr-bar"><span id="xr-status" role="status"></span><button type="button" class="secondary" id="xr-close">Выйти</button></div>
     <div class="xr-controls">
-      <strong id="xr-title"></strong>
-      <p id="xr-description"></p>
-      <div><button type="button" class="secondary" id="xr-prev">Назад</button><button type="button" class="secondary" id="xr-place">Поставить</button><button type="button" class="primary" id="xr-next">Далее</button></div>
+      <div class="xr-actions">
+        <button type="button" class="secondary" id="xr-place">Задать место сборки</button>
+        <div class="xr-rotation" id="xr-rotation" role="group" aria-label="Поворот модели" hidden>
+          <button type="button" class="secondary" id="xr-left" aria-label="Повернуть влево на 45 градусов">−45°</button>
+          <button type="button" class="secondary" id="xr-right" aria-label="Повернуть вправо на 45 градусов">+45°</button>
+        </div>
+      </div>
+      <section id="xr-assembly" aria-labelledby="xr-assembly-title" hidden>
+        <div class="xr-heading">
+          <strong id="xr-assembly-title">Детали</strong>
+          <span id="xr-count"></span>
+        </div>
+        <ul class="xr-parts" id="xr-parts"></ul>
+        <p id="xr-hint" role="status"></p>
+        <button type="button" class="primary" id="xr-restart" hidden>Собрать заново</button>
+      </section>
     </div>
   </div>
   <script type="module" src="./js/app.js"></script>
