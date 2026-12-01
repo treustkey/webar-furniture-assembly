@@ -48,9 +48,12 @@ export function createViewer(host, { onTarget, onEnd }) {
   controls.maxDistance = 2.8;
   controls.maxPolarAngle = Math.PI * 0.54;
   const reset = () => {
+    controls.enableDamping = false;
+    controls.update();
     controls.target.set(0, 0.32, 0);
     camera.position.set(0.88, 0.83, 1.13);
     controls.update();
+    controls.enableDamping = true;
   };
   reset();
 
