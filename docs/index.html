@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="Пошаговая сборка тумбы в 3D и дополненной реальности.">
+  <title>Сборка тумбы — Форма</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">◈</span> Форма</a>
+      <button class="plain" id="parts-button" type="button">Комплект деталей</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="main-title">
+      <h1 id="main-title">Сборка тумбы</h1>
+      <p>Пошаговая инструкция в 3D и дополненной реальности</p>
+    </section>
+    <div class="workspace">
+      <section class="visual-card" aria-label="Просмотр модели">
+        <div class="viewport" id="viewport">
+          <div class="viewer-label"><span></span> 3D-модель</div>
+          <div class="canvas-host" id="canvas-host" role="img" aria-label="Интерактивная модель тумбы"></div>
+          <p class="viewer-error" id="viewer-error" hidden>3D-просмотр недоступен. Продолжайте сборку по описанию шагов.</p>
+          <button type="button" class="reset" id="reset-view" title="Сбросить ракурс" aria-label="Сбросить ракурс">⟳</button>
+          <span class="viewer-tip" id="viewer-tip">Перетащите для вращения · масштабируйте жестом или колёсиком</span>
+        </div>
+        <div class="view-footer">
+          <div><strong>Тумба с открытыми полками</strong><small>52 × 56 × 36 см · ширина × высота × глубина</small></div>
+          <button class="ar-button" type="button" id="ar-button">Открыть в AR</button>
+        </div>
+        <p class="ar-status" id="ar-status" role="status" hidden></p>
+      </section>
+      <section class="steps-card" aria-label="Шаги сборки">
+        <div class="steps-top"><span id="counter"></span><span id="percent"></span></div>
+        <div class="progress" id="progress" role="progressbar" aria-label="Выполнено шагов" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><div></div></div>
+        <ol class="steps" id="steps"></ol>
+        <div class="instructions" id="instructions" aria-live="polite">
+          <h2 id="step-title"></h2>
+          <p id="step-description"></p>
+          <p class="step-parts" id="step-parts"></p>
+        </div>
+        <div class="step-actions">
+          <button class="secondary" type="button" id="prev">Назад</button>
+          <button class="primary" type="button" id="next">Следующий шаг</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="parts-dialog" aria-labelledby="parts-title">
+    <div class="dialog-title"><h2 id="parts-title">Комплект деталей</h2><form method="dialog"><button class="plain close" aria-label="Закрыть">×</button></form></div>
+    <p>Размеры панелей приведены для демонстрационной модели.</p>
+    <ul class="parts-list" id="parts-list"></ul>
+    <p>Инструмент и крепёж подбираются по паспорту реального комплекта.</p>
+  </dialog>
+  <div id="xr-overlay" hidden>
+    <div class="xr-bar"><span id="xr-status" role="status"></span><button type="button" class="secondary" id="xr-close">Выйти</button></div>
+    <div class="xr-controls">
+      <strong id="xr-title"></strong>
+      <p id="xr-description"></p>
+      <div><button type="button" class="secondary" id="xr-prev">Назад</button><button type="button" class="secondary" id="xr-place">Поставить</button><button type="button" class="primary" id="xr-next">Далее</button></div>
+    </div>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
