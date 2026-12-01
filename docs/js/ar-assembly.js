@@ -1,4 +1,5 @@
 import { parts } from './assembly.js';
+import { bindARGestures } from './ar-gestures.js';
 
 export function createARAssembly(overlay, actions) {
   const ui = (id) => overlay.querySelector('#' + id);
@@ -7,6 +8,8 @@ export function createARAssembly(overlay, actions) {
   let anchored = false;
   const place = ui('xr-place');
   const restart = ui('xr-restart');
+  const gestureArea = ui('xr-gesture-area');
+  const clearGestures = bindARGestures(gestureArea, actions);
 
   const choices = parts.map((part) => {
     const item = document.createElement('li');
@@ -54,7 +57,8 @@ export function createARAssembly(overlay, actions) {
     place.disabled = !available && !placed;
     place.textContent = placed ? 'Сменить место' : 'Задать место сборки';
     ui('xr-assembly').hidden = !placed;
-    ui('xr-rotation').hidden = !placed;
+    gestureArea.hidden = !placed;
+    if (!placed) clearGestures();
     if (placed) render();
   }
 
@@ -71,16 +75,12 @@ export function createARAssembly(overlay, actions) {
   }
 
   place.addEventListener('click', actions.place);
-  ui('xr-left').addEventListener('click', () => actions.rotate(-Math.PI / 4));
-  ui('xr-right').addEventListener('click', () => actions.rotate(Math.PI / 4));
   restart.addEventListener('click', () => {
     installed.clear();
     render();
   });
 
-  for (const panel of overlay.querySelectorAll('.xr-bar, .xr-controls')) {
-    panel.addEventListener('beforexrselect', (event) => event.preventDefault());
-  }
+  overlay.addEventListener('beforexrselect', (event) => event.preventDefault());
 
   return { updateTarget, placePart };
 }

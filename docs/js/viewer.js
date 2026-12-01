@@ -180,26 +180,28 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
   const up = new THREE.Vector3(0, 1, 0);
   const forward = new THREE.Vector3();
   let lastTime = null;
-  const selectionRay = new THREE.Ray();
+  const selectionRay = new THREE.Raycaster();
+  const screenPoint = new THREE.Vector2();
   const inverseRoot = new THREE.Matrix4();
 
-  function selectPart(event) {
+  function tap(x, y) {
     if (!placed || !selectedPart) return;
-    const reference = renderer.xr.getReferenceSpace();
-    if (!reference) return;
-    const pose = event.frame.getPose(event.inputSource.targetRaySpace, reference);
-    if (!pose) return;
+    const camera = renderer.xr.getCamera().cameras[0];
+    if (!camera) return;
 
+    selectionRay.setFromCamera(screenPoint.set(x, y), camera);
     furniture.updateWorldMatrix(true, false);
     inverseRoot.copy(furniture.matrixWorld).invert();
-    selectionRay.origin.copy(pose.transform.position);
-    selectionRay.direction.set(0, 0, -1).applyQuaternion(pose.transform.orientation);
-    selectionRay.applyMatrix4(inverseRoot);
-    onPlacePart(selectionRay.intersectsBox(targetBounds) ? selectedPart.id : null);
+    selectionRay.ray.applyMatrix4(inverseRoot);
+    onPlacePart(selectionRay.ray.intersectsBox(targetBounds) ? selectedPart.id : null);
   }
 
   function rotate(angle) {
     if (placed) furniture.rotateY(angle);
+  }
+
+  function scale(ratio) {
+    if (placed) furniture.scale.setScalar(THREE.MathUtils.clamp(furniture.scale.x * ratio, 0.5, 2));
   }
 
   function setTarget(available) {
@@ -261,13 +263,13 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
       session = null;
       placed = false;
       targetAvailable = false;
-      active.removeEventListener('select', selectPart);
       guide.visible = false;
       outline.visible = false;
       selectedPart = null;
       furniture.visible = true;
       furniture.position.set(0, 0, 0);
       furniture.rotation.set(0, 0, 0);
+      furniture.scale.setScalar(1);
       shadow.visible = true;
       controls.enabled = true;
       // Wait until Three.js has restored the non-XR framebuffer.
@@ -280,7 +282,6 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
       });
     };
     active.addEventListener('end', restore, { once: true });
-    active.addEventListener('select', selectPart);
     controls.enabled = false;
     shadow.visible = false;
     furniture.visible = false;
@@ -300,5 +301,5 @@ export function createViewer(host, { onTarget, onPlacePart, onEnd }) {
     }
   }
 
-  return { show, showAssembly, reset, enter, place, rotate, exit: () => session?.end() };
+  return { show, showAssembly, reset, enter, place, rotate, scale, tap, exit: () => session?.end() };
 }

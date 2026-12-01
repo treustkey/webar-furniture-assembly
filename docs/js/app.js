@@ -18,7 +18,9 @@ let supportCheck;
 const assembly = createARAssembly(overlay, {
   render: (installed, selected) => viewer?.showAssembly(installed, selected),
   place: () => viewer?.place(),
-  rotate: (angle) => viewer?.rotate(angle),
+  rotate: (fraction) => viewer?.rotate(fraction * Math.PI),
+  scale: (ratio) => viewer?.scale(ratio),
+  tap: (x, y) => viewer?.tap(x, y),
 });
 const done = {
   title: 'Тумба собрана',
